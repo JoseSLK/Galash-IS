@@ -16,11 +16,16 @@ export class EventsComponent {
   readonly state = signal<'loading' | 'ready' | 'error'>('loading');
   readonly events = signal<PublicEvent[]>([]);
   readonly now = signal(Date.now());
-  readonly filter = signal<DateFilter>('next');
-  readonly filters = [{ id: 'next', label: 'Próximas' }, { id: 'past', label: 'Anteriores' }, { id: 'all', label: 'Todas' }] as const;
+  readonly filter = signal<DateFilter>('all');
+  readonly filters = [{ id: 'all', label: 'Todas' }, { id: 'next', label: 'Próximas' }, { id: 'past', label: 'Anteriores' }] as const;
   readonly selected = signal<PublicEvent | null>(null);
   readonly safeUrl = eventUrl;
-  readonly filtered = computed(() => this.events().filter(event => this.filter() === 'all' || (Date.parse(event.startAt) >= this.now()) === (this.filter() === 'next')).sort((a, b) => this.filter() === 'past' ? Date.parse(b.startAt) - Date.parse(a.startAt) : Date.parse(a.startAt) - Date.parse(b.startAt)));
+  readonly filtered = computed(() => this.events().filter(event => this.filter() === 'all' || (Date.parse(event.startAt) >= this.now()) === (this.filter() === 'next')).sort((a, b) => {
+    const aUpcoming = Date.parse(a.startAt) >= this.now();
+    const bUpcoming = Date.parse(b.startAt) >= this.now();
+    if (this.filter() === 'all' && aUpcoming !== bUpcoming) return aUpcoming ? -1 : 1;
+    return this.filter() === 'past' || (this.filter() === 'all' && !aUpcoming) ? Date.parse(b.startAt) - Date.parse(a.startAt) : Date.parse(a.startAt) - Date.parse(b.startAt);
+  }));
   readonly news = computed(() => this.filtered().filter(event => !!event.seedbedId));
   readonly general = computed(() => this.filtered().filter(event => !event.seedbedId));
   readonly featured = computed(() => this.news().find(event => Date.parse(event.startAt) >= this.now()) ?? null);
