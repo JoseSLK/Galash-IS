@@ -1,0 +1,7 @@
+Run R2026112804 - 2026-11-28
+cmd: npx ng test --include='**/events.component.spec.ts'; npx ng test; npx ng lint; npx ng build
+
+events.component.spec.ts: 2/2 pass (default 'Todas' muestra todas, próximas primero luego anteriores; split noticias/interés general bajo cada filtro).
+Suite completa: 20 archivos, 72/72 tests pass.
+ng lint: All files pass linting.
+ng build: OK (warning conocido de react CJS; fallback ya en bundle).

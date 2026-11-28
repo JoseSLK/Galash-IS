@@ -14,20 +14,23 @@ async function create(list:PublicEvent[]){
 describe('Noticias general-interest split',()=>{
  it('separates events without seedbed into the general section',async()=>{
   const page=await create([event('news',5,'s1'),event('general-a',3),event('general-b',8),event('past',-4)]);
-  expect(page.filtered().map(item=>item.id)).toEqual(['general-a','news','general-b']);
+  expect(page.filtered().map(item=>item.id)).toEqual(['general-a','news','general-b','past']);
   expect(page.news().map(item=>item.id)).toEqual(['news']);
-  expect(page.general().map(item=>item.id)).toEqual(['general-a','general-b']);
+  expect(page.general().map(item=>item.id)).toEqual(['general-a','general-b','past']);
   expect(page.featured()?.id).toBe('news');
   expect(page.cards()).toHaveLength(0);
  });
- it('keeps the split under the past and all filters',async()=>{
+ it('shows all items upcoming-first by default and keeps the split under each filter',async()=>{
   const page=await create([event('news',5,'s1'),event('past-general',-4),event('past-news',-6,'s1')]);
+  expect(page.filtered().map(item=>item.id)).toEqual(['news','past-general','past-news']);
+  expect(page.news().map(item=>item.id)).toEqual(['news','past-news']);
+  expect(page.general().map(item=>item.id)).toEqual(['past-general']);
   page.filter.set('past');
   expect(page.news().map(item=>item.id)).toEqual(['past-news']);
   expect(page.general().map(item=>item.id)).toEqual(['past-general']);
   expect(page.featured()).toBeNull();
-  page.filter.set('all');
-  expect(page.news().map(item=>item.id)).toEqual(['past-news','news']);
-  expect(page.general().map(item=>item.id)).toEqual(['past-general']);
+  page.filter.set('next');
+  expect(page.news().map(item=>item.id)).toEqual(['news']);
+  expect(page.general()).toHaveLength(0);
  });
 });
