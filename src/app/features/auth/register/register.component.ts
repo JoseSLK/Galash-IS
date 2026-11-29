@@ -2,22 +2,25 @@ import { AfterViewInit, OnInit, ChangeDetectorRef, Component, ElementRef, EventE
 import { NonNullableFormBuilder, ReactiveFormsModule, ValidatorFn, Validators } from '@angular/forms';
 import {
   AuthService,
+  isValidOptionalUptcEmail,
   RegistrationMatch,
   RegistrationConflictError,
   RegistrationSaveError,
   RegistrationSessionError
 } from '../../../core/services/auth.service';
+import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner.component';
 
 function today(): string {
   const date = new Date();
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 }
 const notFuture: ValidatorFn = control => !control.value || control.value <= today() ? null : { future: true };
+const optionalUptcEmail: ValidatorFn = control => isValidOptionalUptcEmail(String(control.value ?? '')) ? null : { uptcEmail: true };
 
 @Component({
   selector: 'app-register',
   standalone: true,
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, LoadingSpinnerComponent],
   templateUrl: './register.component.html',
   styleUrl: './register.component.css'
 })
@@ -30,7 +33,8 @@ export class RegisterComponent implements AfterViewInit, OnInit {
   private readonly changeDetector = inject(ChangeDetectorRef);
   private readonly formBuilder = inject(NonNullableFormBuilder);
   private readonly authService = inject(AuthService);
-  readonly email = this.authService.currentUser()?.email ?? '';
+  readonly email = this.authService.currentUser()?.email ?? this.authService.backendUser()?.email ?? '';
+  readonly isGoogleInstitutional = !!this.email.trim() && isValidOptionalUptcEmail(this.email);
   // With a backend session open, the drawer completes the basic data of an existing account.
   readonly updating = this.authService.isAuthenticated();
   readonly maxDate = today();
@@ -42,6 +46,7 @@ export class RegisterComponent implements AfterViewInit, OnInit {
     tipo_dni: [this.account?.document_type ?? '', [Validators.required]],
     dni: [this.account?.document_number ?? '', [Validators.required, Validators.pattern(/^[A-Za-z0-9-]+$/)]],
     email: [this.email, [Validators.required, Validators.email]],
+    correo_institucional: [this.account?.institutional_email || (this.isGoogleInstitutional ? this.email.trim().toLowerCase() : ''), [optionalUptcEmail]],
     fecha_nacimiento: [this.account?.birth_date ?? '', [Validators.required, notFuture]],
     telefono: [this.account?.phone ?? '', [Validators.required, Validators.pattern(/^\d{7,10}$/)]],
     codigo_estudiantil: [this.account?.student_code ?? '', [Validators.pattern(/^\d*$/)]]
@@ -58,9 +63,13 @@ export class RegisterComponent implements AfterViewInit, OnInit {
 
   constructor() {
     if (this.email) this.registerForm.controls.email.disable();
+    if (this.isGoogleInstitutional) this.registerForm.controls.correo_institucional.disable();
   }
 
-  ngOnInit(): void { if (!this.updating) void this.loadMatches(); }
+  ngOnInit(): void {
+    // SGI auto-matching only applies to cryptographically verified @uptc.edu.co Google tokens.
+    if (!this.updating && this.isGoogleInstitutional) void this.loadMatches();
+  }
 
   async loadMatches(): Promise<void> {
     if (this.updating || this.matchesLoading()) return;
@@ -89,7 +98,7 @@ export class RegisterComponent implements AfterViewInit, OnInit {
       this.completed.emit();
     } catch (error: unknown) {
       if (error instanceof RegistrationConflictError) {
-        this.errorMessage = this.matchChoice ? 'No se pudo vincular el perfil: puede haber sido reclamado o tus datos ya pertenecen a otra cuenta. Revisa tu elección e inténtalo de nuevo.' : 'El documento, el código estudiantil o el correo ya pertenecen a otra cuenta.';
+        this.errorMessage = this.matchChoice ? 'No se pudo vincular el perfil: puede haber sido reclamado o tus datos ya pertenecen a otra cuenta. Revisa tu elección e inténtalo de nuevo.' : 'El documento, el código estudiantil o el correo institucional ya pertenecen a otra cuenta.';
       } else if (error instanceof RegistrationSessionError) {
         this.errorMessage = 'El registro se guardó, pero no se pudo iniciar la sesión. Intenta continuar con Google de nuevo.';
       } else if (error instanceof RegistrationSaveError) {

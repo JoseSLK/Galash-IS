@@ -6,6 +6,7 @@ export interface MemberProfile {
   name?: string;
   last_name?: string;
   email?: string;
+  institutional_email?: string;
   role?: string;
   status?: string;
   area?: string;
@@ -20,6 +21,7 @@ export interface MemberProfile {
 export interface SelfProfilePatch {
   phone?: string;
   birth_date?: string;
+  institutional_email?: string;
   area?: string;
   formation?: string;
   orcid?: string;

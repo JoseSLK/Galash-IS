@@ -15,7 +15,7 @@
   </header>
 
   @if (!updating) {
-    @if (matchesLoading()) {<p role="status">Comprobando si ya tienes un perfil en GALASH…</p>}
+    @if (matchesLoading()) {<app-loading-spinner />}
     @if (matchesError()) {<div class="match-error"><p class="error" role="alert">{{ matchesError() }}</p><button class="cancel-button" type="button" (click)="loadMatches()">Reintentar coincidencias</button></div>}
     @if (matches().length) {
       <fieldset class="match-picker" [disabled]="loading || matchesLoading()"><legend>¿Eres esta persona?</legend><p>Si reconoces tu perfil importado, selecciónalo para conservar tu rol y trayectoria.</p>
@@ -95,12 +95,28 @@
     </div>
 
     <div class="field">
-      <label for="email">Correo de Google</label>
-      <input id="email" type="email" formControlName="email" autocomplete="email" />
+      <label for="email">Correo de acceso (Google)</label>
+      <input id="email" type="email" formControlName="email" autocomplete="email" aria-describedby="email-hint" />
+      <small id="email-hint" class="field-hint">Usarás esta cuenta cada vez que inicies sesión en GALASH.</small>
       @if (submitted && registerForm.controls.email.invalid) {
         <small class="error">No se pudo validar el correo. Inicia sesión con Google e inténtalo de nuevo.</small>
       }
     </div>
+
+    <div class="field">
+      <label for="correo_institucional">Correo institucional UPTC <span class="optional">(opcional)</span></label>
+      <input id="correo_institucional" type="email" formControlName="correo_institucional" placeholder="nombre.apellido@uptc.edu.co" autocomplete="off" aria-describedby="institutional-email-hint" />
+      <small id="institutional-email-hint" class="field-hint">{{ isGoogleInstitutional
+        ? 'Autocompletado desde tu cuenta institucional de Google.'
+        : 'Solo se guarda para identificarte en la universidad y asociarlo a tu perfil. No te enviaremos correos de verificación ni lo usarás para entrar.' }}</small>
+      @if (submitted && registerForm.controls.correo_institucional.invalid) {
+        <small class="error">Ingresa un correo institucional válido terminado en &#64;uptc.edu.co.</small>
+      }
+    </div>
+
+    @if (!updating && !matches().length) {
+      <p class="sgi-note">¿Ya hacías parte de GALASH en el SGI (docente o estudiante)? Completa tu registro con tu cuenta personal y solicita a un administrador vincular tu perfil o actualizar tu rol.</p>
+    }
 
     @if (errorMessage) {
       <p class="error" role="alert">{{ errorMessage }}</p>

@@ -2,7 +2,7 @@
 <div [attr.inert]="header.registrationOpen ? '' : null" [attr.aria-hidden]="header.registrationOpen ? 'true' : null">
   <main id="contenido" class="profile-page">
     @if (auth.sessionStatus() === 'checking') {
-      <p class="session-message" role="status">Comprobando tu sesión…</p>
+      <app-loading-spinner />
     } @else if (auth.isAuthenticated()) {
       <div class="profile-content">
         <section class="identity-card" aria-labelledby="profile-name">
@@ -27,6 +27,7 @@
             @if (saveError() && !editing()) {<p class="edit-error" role="alert">{{ saveError() }}</p>}
             @if (editing()) {
               <form [formGroup]="profileForm" (ngSubmit)="saveProfile()" class="profile-edit-form" novalidate>
+                <label class="full-width">Correo institucional UPTC (opcional)<input type="email" formControlName="institutional_email" placeholder="nombre.apellido@uptc.edu.co" autocomplete="off"><span class="field-hint">Solo se guarda asociado a tu perfil; tu inicio de sesión sigue siendo con Google.</span></label>
                 <label>Teléfono<input type="tel" formControlName="phone" autocomplete="tel"></label>
                 <label>Fecha de nacimiento<input type="date" formControlName="birth_date"></label>
                 <label>Área de investigación<input type="text" formControlName="area"></label>
@@ -45,7 +46,8 @@
               <dl>
                 <div><dt>Nombres</dt><dd>{{ auth.backendUser()?.name || 'No disponible' }}</dd></div>
                 <div><dt>Apellidos</dt><dd>{{ auth.backendUser()?.last_name || 'No disponible' }}</dd></div>
-                <div class="full-width"><dt>Correo electrónico</dt><dd>{{ auth.profileEmail() || 'No disponible' }}</dd></div>
+                <div class="full-width"><dt>Correo de acceso (Google)</dt><dd>{{ auth.profileEmail() || 'No disponible' }}</dd></div>
+                <div class="full-width"><dt>Correo institucional (UPTC)</dt><dd>{{ auth.backendUser()?.institutional_email || 'No registrado' }}</dd></div>
                 <div><dt>Tipo de documento</dt><dd>{{ auth.backendUser()?.document_type || 'No disponible' }}</dd></div>
                 <div><dt>Número de documento</dt><dd>{{ auth.backendUser()?.document_number || 'No disponible' }}</dd></div>
                 <div><dt>Teléfono</dt><dd>{{ auth.backendUser()?.phone || 'No disponible' }}</dd></div>

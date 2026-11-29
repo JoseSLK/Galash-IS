@@ -24,6 +24,7 @@ import { EventsAdminComponent } from './events/events-admin.component';
 import { SeedbedAssignmentsComponent } from './seedbed-assignments.component';
 import { LeaderSeedbed, LeaderService } from '../leader/leader.service';
 import { LeaderToolsComponent } from '../leader/leader-tools.component';
+import { LoadingSpinnerComponent } from '../../shared/components/loading-spinner/loading-spinner.component';
 type AdminSection = 'users' | 'requests' | 'events' | 'reviews' | 'projects' | 'seedbed' | 'members' | 'activities' | 'calendar' | 'communications' | 'content' | 'audit' | 'seedbeds';
 
 const DIRECTOR_SECTIONS: AdminSection[] = ['seedbed', 'members', 'projects'];
@@ -31,7 +32,7 @@ const DIRECTOR_SECTIONS: AdminSection[] = ['seedbed', 'members', 'projects'];
 @Component({
   selector: 'app-admin',
   standalone: true,
-  imports: [AuditAdminComponent, SeedbedCreateComponent, ContentAdminComponent,LeaderToolsComponent, SeedbedAssignmentsComponent, ComunicadosAdminComponent, ProjectsPageComponent, IntegrantesAdminComponent, ReviewsAdminComponent, DashboardComponent, SiteFooterComponent, PeopleDirectoryComponent, ReactiveFormsModule, RegistrationRequestsComponent, EventsAdminComponent],
+  imports: [AuditAdminComponent, SeedbedCreateComponent, ContentAdminComponent,LeaderToolsComponent, SeedbedAssignmentsComponent, ComunicadosAdminComponent, ProjectsPageComponent, IntegrantesAdminComponent, ReviewsAdminComponent, DashboardComponent, SiteFooterComponent, PeopleDirectoryComponent, ReactiveFormsModule, RegistrationRequestsComponent, EventsAdminComponent, LoadingSpinnerComponent],
   templateUrl: './admin.component.html',
   styleUrl: './admin.component.css'
 })

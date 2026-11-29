@@ -3,18 +3,21 @@ import {ProjectsPageComponent} from '../projects/projects-page.component';
 import {ComunicadosAdminComponent} from '../admin/comunicados/comunicados-admin.component';
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
-import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
+import { NonNullableFormBuilder, ReactiveFormsModule, ValidatorFn } from '@angular/forms';
 import { Router } from '@angular/router';
-import { AuthService } from '../../core/services/auth.service';
+import { AuthService, isValidOptionalUptcEmail } from '../../core/services/auth.service';
 import { DashboardComponent } from '../dashboard/dashboard.component';
 import { SiteFooterComponent } from '../../shared/components/site-footer/site-footer.component';
 import { ProfileAssignment, ProfileAssignmentsService } from './profile-assignments.service';
 import { MemberProfile, ProfileDataService } from './profile-data.service';
+import { LoadingSpinnerComponent } from '../../shared/components/loading-spinner/loading-spinner.component';
+
+const optionalUptcEmail: ValidatorFn = control => isValidOptionalUptcEmail(String(control.value ?? '')) ? null : { uptcEmail: true };
 
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [ComunicadosAdminComponent,ProfilePhotoEditorComponent,ProjectsPageComponent,DashboardComponent, SiteFooterComponent, ReactiveFormsModule],
+  imports: [ComunicadosAdminComponent,ProfilePhotoEditorComponent,ProjectsPageComponent,DashboardComponent, SiteFooterComponent, ReactiveFormsModule, LoadingSpinnerComponent],
   templateUrl: './profile.component.html',
   styleUrl: './profile.component.css'
 })
@@ -36,6 +39,7 @@ export class ProfileComponent {
   readonly profileForm = this.fb.group({
     phone: [''],
     birth_date: [''],
+    institutional_email: ['', [optionalUptcEmail]],
     area: [''],
     formation: [''],
     orcid: [''],
@@ -112,6 +116,7 @@ export class ProfileComponent {
     this.profileForm.setValue({
       phone: user.phone ?? '',
       birth_date: user.birth_date ?? '',
+      institutional_email: user.institutional_email ?? '',
       area: member?.area ?? '',
       formation: member?.formation ?? '',
       orcid: member?.orcid ?? '',
@@ -129,15 +134,25 @@ export class ProfileComponent {
 
   async saveProfile(): Promise<void> {
     if (this.saving()) return;
+    if (this.profileForm.controls.institutional_email.invalid) {
+      this.saveError.set('El correo institucional debe ser una dirección válida terminada en @uptc.edu.co.');
+      return;
+    }
     this.saving.set(true);
     this.saveError.set('');
     try {
-      const updated = await this.profileData.updateOwnProfile(this.profileForm.getRawValue());
+      const value = this.profileForm.getRawValue();
+      const updated = await this.profileData.updateOwnProfile({
+        ...value,
+        institutional_email: value.institutional_email.trim().toLowerCase()
+      });
       this.memberProfile.set(updated);
       await this.auth.refreshBackendSession();
       this.editing.set(false);
-    } catch {
-      this.saveError.set('No se pudo guardar la información. Revisa los datos e inténtalo de nuevo.');
+    } catch (error: unknown) {
+      this.saveError.set(error instanceof HttpErrorResponse && error.status === 409
+        ? 'Ese correo institucional ya pertenece a otra cuenta. Verifica la dirección o contacta a un administrador.'
+        : 'No se pudo guardar la información. Revisa los datos e inténtalo de nuevo.');
     } finally {
       this.saving.set(false);
     }
