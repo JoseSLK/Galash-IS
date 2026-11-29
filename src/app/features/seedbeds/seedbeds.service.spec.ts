@@ -1,7 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { SeedbedsService, seedbedAbbreviation } from './seedbeds.service';
+import { SeedbedsService, seedbedAbbreviation, seedbedHasDistinctLine } from './seedbeds.service';
 
 describe('SeedbedsService', () => {
   let service: SeedbedsService;
@@ -45,5 +45,13 @@ describe('SeedbedsService', () => {
     expect(seedbedAbbreviation('Inteligencia artificial')).toBe('IA');
     expect(seedbedAbbreviation('Ciberseguridad')).toBe('CIBER');
     expect(seedbedAbbreviation('Robótica de servicio')).toBe('RS');
+  });
+
+  it('hides the research line when it repeats the seedbed name', () => {
+    const s = (name: string, researchLine: string) => ({ name, researchLine });
+    expect(seedbedHasDistinctLine(s('Ciberseguridad e IoT', 'Ciberseguridad e IoT'))).toBe(false);
+    expect(seedbedHasDistinctLine(s('Big Data y Cloud Computing', ' big data y cloud  computing '))).toBe(false);
+    expect(seedbedHasDistinctLine(s('Semillero', ''))).toBe(false);
+    expect(seedbedHasDistinctLine(s('Sistemas Distribuidos y DevOps', 'Tecnologías de la Información'))).toBe(true);
   });
 });

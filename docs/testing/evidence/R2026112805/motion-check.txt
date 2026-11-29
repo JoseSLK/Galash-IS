@@ -1,0 +1,30 @@
+[reduce] running CSS animations (23): _ngcontent-ng-c383194368_login-border-turn, _ngcontent-ng-c383194368_hero-pulse, _ngcontent-ng-c383194368_hero-line-in, _ngcontent-ng-c383194368_hero-line-in, _ngcontent-ng-c383194368_hero-line-in, _ngcontent-ng-c383194368_hero-line-in, _ngcontent-ng-c383194368_hero-line-in, _ngcontent-ng-c383194368_hero-line-in, _ngcontent-ng-c383194368_hero-line-in, _ngcontent-ng-c383194368_hero-line-in, _ngcontent-ng-c383194368_hero-blink, _ngcontent-ng-c383194368_ticker, _ngcontent-ng-c383194368_emblem-orbit, _ngcontent-ng-c383194368_emblem-float, _ngcontent-ng-c383194368_emblem-orbit, _ngcontent-ng-c383194368_emblem-float, _ngcontent-ng-c383194368_emblem-orbit, _ngcontent-ng-c383194368_emblem-float, _ngcontent-ng-c383194368_emblem-pulse, _ngcontent-ng-c383194368_emblem-orbit, _ngcontent-ng-c383194368_emblem-float, _ngcontent-ng-c383194368_emblem-orbit, _ngcontent-ng-c383194368_emblem-float
+[no-preference] running CSS animations (23): _ngcontent-ng-c383194368_login-border-turn, _ngcontent-ng-c383194368_hero-pulse, _ngcontent-ng-c383194368_hero-line-in, _ngcontent-ng-c383194368_hero-line-in, _ngcontent-ng-c383194368_hero-line-in, _ngcontent-ng-c383194368_hero-line-in, _ngcontent-ng-c383194368_hero-line-in, _ngcontent-ng-c383194368_hero-line-in, _ngcontent-ng-c383194368_hero-line-in, _ngcontent-ng-c383194368_hero-line-in, _ngcontent-ng-c383194368_hero-blink, _ngcontent-ng-c383194368_ticker, _ngcontent-ng-c383194368_emblem-orbit, _ngcontent-ng-c383194368_emblem-float, _ngcontent-ng-c383194368_emblem-orbit, _ngcontent-ng-c383194368_emblem-float, _ngcontent-ng-c383194368_emblem-orbit, _ngcontent-ng-c383194368_emblem-float, _ngcontent-ng-c383194368_emblem-pulse, _ngcontent-ng-c383194368_emblem-orbit, _ngcontent-ng-c383194368_emblem-float, _ngcontent-ng-c383194368_emblem-orbit, _ngcontent-ng-c383194368_emblem-float
+footer welcome-panel order: [
+  "H2.:¡Te estamos esperando!",
+  "P.:© GALASH 2026 · UPTC Seccional",
+  "A.authors-toggle star-link:Regálanos una estrellita ★",
+  "BUTTON.authors-toggle:Autores"
+]
+seedbed blocks: [
+  {
+    "title": "Sistemas Distribuidos y DevOps",
+    "phrase": "Tecnologías de la Información"
+  },
+  {
+    "title": "Complejidad Algorítmica y Programación Competitiva",
+    "phrase": "Programación Competitiva – Software Libre"
+  },
+  {
+    "title": "Big Data y Cloud Computing",
+    "phrase": null
+  },
+  {
+    "title": "Innovación e Investigación en Ingeniería de Sistemas",
+    "phrase": "Ingeniería de Software, Análisis de Datos e Inteligencia Artificial"
+  },
+  {
+    "title": "Ciberseguridad e IoT",
+    "phrase": null
+  }
+]

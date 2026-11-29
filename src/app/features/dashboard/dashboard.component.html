@@ -147,7 +147,7 @@
           @for (seedbed of seedbeds(); track seedbed.id; let i = $index) {
           <article class="seedbed-block">
             <div class="seedbed-layout">
-              <div class="seedbed-copy"><p class="eyebrow">Semillero 0{{ i + 1 }} / 0{{ seedbeds().length }}</p><h3>{{ seedbed.name }}</h3><p class="seedbed-phrase">{{ seedbed.researchLine }}</p><p>{{ seedbed.description }}</p><a class="text-link" routerLink="/semilleros" [queryParams]="{ id: seedbed.id }">Conoce el semillero →</a></div>
+              <div class="seedbed-copy"><p class="eyebrow">Semillero 0{{ i + 1 }} / 0{{ seedbeds().length }}</p><h3>{{ seedbed.name }}</h3>@if (hasDistinctLine(seedbed)) { <p class="seedbed-phrase">{{ seedbed.researchLine }}</p> }<p>{{ seedbed.description }}</p><a class="text-link" routerLink="/semilleros" [queryParams]="{ id: seedbed.id }">Conoce el semillero →</a></div>
               <div class="seedbed-emblem" role="img" [attr.aria-label]="'Icono de ' + seedbed.name">
                 <div class="emblem-orbit" aria-hidden="true"></div>
                 <svg viewBox="0 0 160 160" aria-hidden="true">

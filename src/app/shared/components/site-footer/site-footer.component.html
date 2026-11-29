@@ -27,7 +27,7 @@
       <h2>Síguenos</h2>
       <app-social-links />
     </section>
-    <section class="welcome-panel"><h2>¡Te estamos esperando!</h2><p>© GALASH {{ year }} · UPTC Seccional Sogamoso</p><button type="button" class="authors-toggle" (click)="mostrarAutores = !mostrarAutores" [attr.aria-expanded]="mostrarAutores" aria-controls="footer-autores">{{ mostrarAutores ? 'Ocultar autores' : 'Autores' }}</button><a class="authors-toggle star-link" href="https://github.com/JoseSLK/Galash-IS" target="_blank" rel="noopener noreferrer">Regálanos una estrellita ★</a></section>
+    <section class="welcome-panel"><h2>¡Te estamos esperando!</h2><p>© GALASH {{ year }} · UPTC Seccional Sogamoso</p><a class="authors-toggle star-link" href="https://github.com/JoseSLK/Galash-IS" target="_blank" rel="noopener noreferrer">Regálanos una estrellita ★</a><button type="button" class="authors-toggle" (click)="mostrarAutores = !mostrarAutores" [attr.aria-expanded]="mostrarAutores" aria-controls="footer-autores">{{ mostrarAutores ? 'Ocultar autores' : 'Autores' }}</button></section>
     @if (mostrarAutores) {
       <section id="footer-autores" class="authors-panel" aria-label="Autores del proyecto">
         <h2>Autores</h2>

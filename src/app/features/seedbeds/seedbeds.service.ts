@@ -18,6 +18,13 @@ export function seedbedAbbreviation(name: string): string {
   return (words.length > 1 ? words.map(word => word[0]).join('') : (words[0] ?? name).slice(0, 5)).toUpperCase();
 }
 
+// Solo vale la pena mostrar la línea cuando aporta algo distinto del nombre
+// (Big Data y Cloud Computing / Ciberseguridad e IoT la repiten).
+export function seedbedHasDistinctLine(seedbed: Pick<Seedbed, 'name' | 'researchLine'>): boolean {
+  const norm = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLocaleLowerCase('es').replace(/\s+/g, ' ').trim();
+  return !!seedbed.researchLine && norm(seedbed.researchLine) !== norm(seedbed.name);
+}
+
 export interface SeedbedSpace {
   seedbed: Seedbed;
   purpose: string;
