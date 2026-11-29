@@ -8,7 +8,7 @@ import { AuthService, RegistrationRequiredError } from '../../core/services/auth
 import { RegisterComponent } from '../auth/register/register.component';
 import { NotificationBellComponent } from '../../shared/components/notification-bell/notification-bell.component';
 import { ApiService } from '../../core/services/api.service';
-import { Seedbed, SeedbedsService, seedbedAbbreviation } from '../seedbeds/seedbeds.service';
+import { Seedbed, SeedbedsService, seedbedAbbreviation, seedbedHasDistinctLine } from '../seedbeds/seedbeds.service';
 import { GlitchBackgroundComponent } from '../../shared/components/glitch-background/glitch-background.component';
 import { INITIAL_HEADER_SCROLL, nextHeaderState, lastIndexAbove } from './header-scroll';
 import { LeaderSeedbed, LeaderService } from '../leader/leader.service';
@@ -24,6 +24,7 @@ const MEMBER_COUNT_LIMIT = 100;
 })
 export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly abbreviation = seedbedAbbreviation;
+  readonly hasDistinctLine = seedbedHasDistinctLine;
   @Input() headerOnly = false;
   @Input() activePage = 'semilleros';
   @ViewChild('mobileNav') private mobileNav?: ElementRef<HTMLElement>;
@@ -135,8 +136,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
     return lastIndexAbove(this.seedbedBlockList().map(block => block.getBoundingClientRect().top), window.innerHeight / 2);
   }
   selectSeedbed(index: number): void {
-    const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
-    this.seedbedBlockList()[index]?.scrollIntoView({ behavior, block: 'center' });
+    this.seedbedBlockList()[index]?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 
   toggleMenu(): void {
