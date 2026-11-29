@@ -1,0 +1,45 @@
+<section class="requests" aria-label="Solicitudes de vinculación de cuentas">
+  @if (loadState() === 'loading') { <p role="status">Cargando solicitudes…</p> }
+  @if (loadState() === 'error') { <p role="alert">No pudimos cargar las solicitudes. <button type="button" class="view-button" (click)="load()">Reintentar</button></p> }
+  <div class="request-stats" aria-label="Resumen de solicitudes">
+    <div class="stat pending"><span class="stat-ring" aria-hidden="true"></span><div><strong>{{ pending() }}</strong><span>Pendientes</span></div></div>
+    <div class="stat resolved"><span class="stat-ring" aria-hidden="true"></span><div><strong>{{ resolved() }}</strong><span>Resueltas</span></div></div>
+  </div>
+  <div class="request-filters" role="group" aria-label="Filtrar solicitudes">
+    <button type="button" [attr.aria-pressed]="filter() === 'pending'" [class.active]="filter() === 'pending'" (click)="filter.set('pending')">Pendientes ({{ pending() }})</button>
+    <button type="button" [attr.aria-pressed]="filter() === 'all'" [class.active]="filter() === 'all'" (click)="filter.set('all')">Todas ({{ service.requests().length }})</button>
+    <button type="button" [attr.aria-pressed]="filter() === 'resolved'" [class.active]="filter() === 'resolved'" (click)="filter.set('resolved')">Resueltas ({{ resolved() }})</button>
+  </div>
+  <div class="table-scroll" role="region" aria-label="Tabla de solicitudes, desplazable horizontalmente" tabindex="0">
+    <table><caption class="sr-only">Solicitudes de vinculación con cuentas importadas del SGI</caption><thead><tr><th scope="col">Solicitante</th><th scope="col">Perfil importado</th><th scope="col">Correo declarado</th><th scope="col">Estado</th><th scope="col">Recibida</th><th scope="col"><span class="sr-only">Acciones</span></th></tr></thead>
+      <tbody>@for (item of visible(); track item.id) {<tr><th scope="row"><span class="applicant">{{ item.user_name }}<small>{{ item.user_email }}</small></span></th><td><span class="applicant">{{ item.imported_name }}<small>{{ roleLabel(item.imported_role) }}</small></span></td><td>{{ item.institutional_email }}</td><td><span [class]="'phase ' + stateClass(item.status)">@if (stateClass(item.status) === 'resolved') {<svg class="status-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8.5 3 3 7-7"/></svg>} @else {<svg class="status-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="M8 4.5V8l2.5 1.5"/></svg>}{{ item.status }}</span></td><td>{{ item.created_at | date:'dd/MM' }}</td><td><button #reviewButton type="button" [class]="!isResolved(item.status) ? 'review-button' : 'view-button'" [attr.aria-label]="(!isResolved(item.status) ? 'Revisar vinculación de ' : 'Ver vinculación de ') + item.user_name" (click)="open(item, reviewButton)">{{ !isResolved(item.status) ? 'Revisar' : 'Ver' }}</button></td></tr>} @empty {<tr><td colspan="6" class="empty">No hay solicitudes en este filtro.</td></tr>}</tbody>
+    </table>
+  </div>
+  <p class="request-feedback" role="status">{{ feedback() }}</p>
+</section>
+
+<!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- backdrop click; Esc closes the dialog natively -->
+<dialog #reviewDialog aria-labelledby="link-review-title" (close)="afterClose()" (click)="dismissBackdrop($event)">
+  @if (selected(); as item) {
+    <button type="button" class="close-dialog" aria-label="Cerrar revisión" (click)="close()" autofocus>×</button>
+    <div class="review-heading"><span class="request-avatar" aria-hidden="true">{{ initials(item.user_name) }}</span><div><h2 id="link-review-title">{{ item.user_name }}</h2><p class="code">{{ item.id }} · {{ item.user_email }}</p></div><span [class]="'phase ' + stateClass(item.status)">@if (stateClass(item.status) === 'resolved') {<svg class="status-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8.5 3 3 7-7"/></svg>} @else {<svg class="status-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="M8 4.5V8l2.5 1.5"/></svg>}{{ item.status }}</span></div>
+    <dl class="link-summary">
+      <div><dt>Perfil importado que solicita</dt><dd>{{ item.imported_name }} ({{ roleLabel(item.imported_role) }})</dd></div>
+      <div><dt>Correo institucional declarado</dt><dd>{{ item.institutional_email }}</dd></div>
+      <div><dt>Cuenta de acceso</dt><dd>{{ item.user_email }}</dd></div>
+      <div><dt>Recibida</dt><dd>{{ item.created_at | date:'dd/MM/yyyy' }}</dd></div>
+      @if (item.observation) {<div><dt>Observación</dt><dd>{{ item.observation }}</dd></div>}
+    </dl>
+    <p class="decision-help">Aprobar fusiona la cuenta nueva con el perfil importado: conserva su rol, semillero y trayectoria, y la cuenta nueva queda desactivada. Rechazar deja ambas cuentas separadas.</p>
+    @if (!isResolved(item.status)) {
+      <section class="decision" aria-labelledby="decision-title">
+        <h3 id="decision-title">Tu decisión</h3>
+        <label for="link-observation">Observación <span>(obligatoria)</span></label>
+        <textarea id="link-observation" [formControl]="observation" rows="3" maxlength="1000" placeholder="Escribe la observación que verá el solicitante" [attr.aria-invalid]="!!decisionError()" aria-describedby="decision-help decision-error" (input)="decisionError.set('')"></textarea>
+        <p id="decision-help" class="decision-help">La decisión queda registrada con tu usuario como responsable y se notifica al solicitante.</p>
+        <p id="decision-error" class="decision-error" role="alert">{{ decisionError() }}</p>
+        <div class="decision-actions"><button type="button" class="approve" [disabled]="saving()" (click)="decide('Aprobada')">Aprobar y fusionar</button><button type="button" class="reject" [disabled]="saving()" (click)="decide('Rechazada')">Rechazar</button></div>
+      </section>
+    }
+  }
+</dialog>

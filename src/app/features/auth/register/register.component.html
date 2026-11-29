@@ -18,7 +18,9 @@
     @if (matchesLoading()) {<app-loading-spinner />}
     @if (matchesError()) {<div class="match-error"><p class="error" role="alert">{{ matchesError() }}</p><button class="cancel-button" type="button" (click)="loadMatches()">Reintentar coincidencias</button></div>}
     @if (matches().length) {
-      <fieldset class="match-picker" [disabled]="loading || matchesLoading()"><legend>¿Eres esta persona?</legend><p>Si reconoces tu perfil importado, selecciónalo para conservar tu rol y trayectoria.</p>
+      <fieldset class="match-picker" [disabled]="loading || matchesLoading()"><legend>¿Eres esta persona?</legend><p>{{ isGoogleInstitutional
+        ? 'Si reconoces tu perfil importado, selecciónalo para conservar tu rol y trayectoria.'
+        : 'Si reconoces tu perfil importado, selecciónalo para solicitar la vinculación: un administrador la aprobará y conservarás tu rol y trayectoria.' }}</p>
         @for (match of matches(); track match.id) {<label class="match-option" [class.chosen]="matchChoice === match.id"><input type="radio" name="registration-match" [value]="match.id" [checked]="matchChoice === match.id" (change)="matchChoice = match.id"><span><strong>{{ match.name }}</strong><small>{{ match.role === 'docente' ? 'Docente' : 'Estudiante' }}</small></span></label>}
         <label class="match-option" [class.chosen]="matchChoice === ''"><input type="radio" name="registration-match" value="" [checked]="matchChoice === ''" (change)="matchChoice = ''"><span>Ninguno de estos perfiles me corresponde</span></label>
       </fieldset>
@@ -115,7 +117,9 @@
     </div>
 
     @if (!updating && !matches().length) {
-      <p class="sgi-note">¿Ya hacías parte de GALASH en el SGI (docente o estudiante)? Completa tu registro con tu cuenta personal y solicita a un administrador vincular tu perfil o actualizar tu rol.</p>
+      <p class="sgi-note">{{ isGoogleInstitutional
+        ? '¿Ya hacías parte de GALASH en el SGI (docente o estudiante)? Completa tu registro con tu cuenta personal y solicita a un administrador vincular tu perfil o actualizar tu rol.'
+        : '¿Ya hacías parte de GALASH en el SGI (docente o estudiante)? Escribe tu correo institucional UPTC: si coincide con un perfil importado podrás solicitar su vinculación.' }}</p>
     }
 
     @if (errorMessage) {

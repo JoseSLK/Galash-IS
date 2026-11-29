@@ -25,6 +25,7 @@ export interface RegistrationData {
   telefono: string;
   codigo_estudiantil: string;
   claim_id?: string;
+  link_id?: string;
 }
 
 export interface RegistrationMatch { id: string; name: string; role: 'docente' | 'estudiante'; }
@@ -176,11 +177,13 @@ export class AuthService {
     this.backendUser.update(user => user && user.id === id ? {...user, photo_url: result.photo_url} : user);
   }
 
-  async registrationMatches(): Promise<RegistrationMatch[]> {
+  async registrationMatches(institutionalEmail?: string): Promise<RegistrationMatch[]> {
     const user = (await this.firebase()).auth.currentUser;
     if (!user) throw new RegistrationRequiredError();
     const token = await user.getIdToken();
-    const response = await this.api.get<{ matches: RegistrationMatch[] }>('/auth/register/matches', authorizationHeader(token));
+    const declared = institutionalEmail?.trim().toLowerCase();
+    const path = `/auth/register/matches${declared ? `?correo_institucional=${encodeURIComponent(declared)}` : ''}`;
+    const response = await this.api.get<{ matches: RegistrationMatch[] }>(path, authorizationHeader(token));
     return response.matches;
   }
 
@@ -201,7 +204,8 @@ export class AuthService {
         fecha_nacimiento: data.fecha_nacimiento,
         telefono: data.telefono.trim(),
         codigo_estudiantil: data.codigo_estudiantil.trim(),
-        ...(data.claim_id?.trim() ? { claim_id: data.claim_id.trim() } : {})
+        ...(data.claim_id?.trim() ? { claim_id: data.claim_id.trim() } : {}),
+        ...(data.link_id?.trim() ? { link_id: data.link_id.trim() } : {})
       }, authorizationHeader(token));
     } catch (error: unknown) {
       if (error instanceof HttpErrorResponse && error.status === 409) throw new RegistrationConflictError();
