@@ -40,7 +40,7 @@
   } @else {
     <section class="lookup"><span class="eyebrow">MI SOLICITUD</span><h1>Inicia sesión para consultar tu <em>solicitud</em></h1>
       <p>Usa la cuenta con la que enviaste tu solicitud para consultar su estado.</p>
-      @if (auth.sessionStatus() === 'checking') {<p role="status">Verificando tu sesión…</p>}
+      @if (auth.sessionStatus() === 'checking') {<app-loading-spinner />}
       @else {<button class="primary" type="button" (click)="header.continueWithGoogle()" [disabled]="header.authLoading">{{ header.authLoading ? 'Conectando…' : 'Iniciar sesión con Google' }}</button>}
       @if (header.authErrorMessage) {<p class="error" role="alert">{{ header.authErrorMessage }}</p>}
     </section>

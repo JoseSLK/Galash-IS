@@ -26,6 +26,22 @@ describe('IntegrantesService', () => {
     expect(ana.fotoUrl).toBe('https://example.test/ana.jpg');
     expect(beto.fotoUrl).toBeUndefined();
   });
+
+  it('excludes visitante accounts but keeps members promoted to admin', async () => {
+    const list = firstValueFrom(service.listar());
+    const base = { last_name: '', status: 'activo', visible_publicly: true };
+    http.expectOne('/api/members?limit=100').flush({ members: [
+      { ...base, id: 'a', name: 'Ana', role: 'visitante' },
+      { ...base, id: 'b', name: 'Beto', role: 'admin' },
+      { ...base, id: 'c', name: 'Caro', role: 'docente' },
+      { ...base, id: 'd', name: 'Dani', role: 'estudiante' },
+      { ...base, id: 'e', name: 'Eli', role: 'estudiante', status: 'inactivo' },
+      { ...base, id: 'f', name: 'Fede', role: 'docente', visible_publicly: false }
+    ] });
+    http.expectOne('/api/seedbeds').flush({ seedbeds: [] });
+    const members = await list;
+    expect(members.map(m => m.nombre)).toEqual(['Beto', 'Caro', 'Dani']);
+  });
 });
 
 describe('fotoEnAlta', () => {

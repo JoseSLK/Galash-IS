@@ -1,0 +1,8 @@
+Verificación en vivo (Playwright, 2026-11-29):
+- /integrantes con /api/members retenida: app-loading-spinner presente,
+  animation=galash-loader-spin, borderTop=rgb(247,197,0), contenedor min-height 96px (centrado).
+- Home dropdown auth: .email-login-label color=rgb(247,197,0);
+  .email-login-input animation=email-login-glow (pulso 2.4s, pausa en :focus).
+- Diagnóstico sendOobCode: POST a identitytoolkit con payload real ->
+  400 QUOTA_EXCEEDED "Exceeded daily quota for email sign-in" (plan Spark).
+  Dominio galash-is.vercel.app SI autorizado (dominio falso -> UNAUTHORIZED_DOMAIN).

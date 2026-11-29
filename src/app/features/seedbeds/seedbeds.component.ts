@@ -9,13 +9,14 @@ import { KnowledgeGraphComponent, KnowledgeGraphData } from '../../shared/compon
 import { DashboardComponent } from '../dashboard/dashboard.component';
 import { SiteFooterComponent } from '../../shared/components/site-footer/site-footer.component';
 import { Project, Seedbed, SeedbedMember, SeedbedSpace, SeedbedsService, seedbedAbbreviation } from './seedbeds.service';
+import { LoadingSpinnerComponent } from '../../shared/components/loading-spinner/loading-spinner.component';
 
 type ProjectFilter = 'Todos' | Project['status'];
 
 @Component({
   selector: 'app-seedbeds',
   standalone: true,
-  imports: [SeedbedReviewsComponent, RouterLink, DatePipe, DashboardComponent, SiteFooterComponent, KnowledgeGraphComponent],
+  imports: [SeedbedReviewsComponent, RouterLink, DatePipe, DashboardComponent, SiteFooterComponent, KnowledgeGraphComponent, LoadingSpinnerComponent],
   templateUrl: './seedbeds.component.html',
   styleUrl: './seedbeds.component.css'
 })

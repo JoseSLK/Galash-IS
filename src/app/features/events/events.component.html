@@ -3,7 +3,7 @@
   <span class="eyebrow">GALASH · NOTICIAS</span><h1>Noticias</h1>
   <p class="intro">Encuentros, talleres, charlas y convocatorias del grupo.</p>
   <div class="toolbar"><nav aria-label="Filtrar noticias por fecha">@for (option of filters; track option.id) {<button type="button" [class.active]="filter() === option.id" [attr.aria-pressed]="filter() === option.id" (click)="filter.set(option.id)">{{ option.label }} ({{ count(option.id) }})</button>}</nav><span class="general">Actualidad del grupo</span></div>
-  @if (state() === 'loading') {<p role="status">Cargando noticias publicadas…</p>}
+  @if (state() === 'loading') {<app-loading-spinner />}
   @else if (state() === 'error') {<div class="empty"><p role="alert">No pudimos cargar las noticias.</p><button class="retry" type="button" (click)="load()">Reintentar</button></div>}
   @else {
     <p class="sr-only" role="status">{{ filtered().length }} noticias encontradas.</p>
