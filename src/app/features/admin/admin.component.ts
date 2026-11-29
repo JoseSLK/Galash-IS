@@ -19,20 +19,21 @@ import { MembersAdminService } from './members-admin.service';
 import { USER_ROLES, UserRole } from '../../core/models/role.model';
 import { AccountStatus } from '../../shared/components/people-directory/person-directory.model';
 import { RegistrationRequestsComponent } from './requests/registration-requests.component';
+import { LinkRequestsComponent } from './requests/link-requests.component';
 import { EventsAdminComponent } from './events/events-admin.component';
 
 import { SeedbedAssignmentsComponent } from './seedbed-assignments.component';
 import { LeaderSeedbed, LeaderService } from '../leader/leader.service';
 import { LeaderToolsComponent } from '../leader/leader-tools.component';
 import { LoadingSpinnerComponent } from '../../shared/components/loading-spinner/loading-spinner.component';
-type AdminSection = 'users' | 'requests' | 'events' | 'reviews' | 'projects' | 'seedbed' | 'members' | 'activities' | 'calendar' | 'communications' | 'content' | 'audit' | 'seedbeds';
+type AdminSection = 'users' | 'requests' | 'links' | 'events' | 'reviews' | 'projects' | 'seedbed' | 'members' | 'activities' | 'calendar' | 'communications' | 'content' | 'audit' | 'seedbeds';
 
 const DIRECTOR_SECTIONS: AdminSection[] = ['seedbed', 'members', 'projects'];
 
 @Component({
   selector: 'app-admin',
   standalone: true,
-  imports: [AuditAdminComponent, SeedbedCreateComponent, ContentAdminComponent,LeaderToolsComponent, SeedbedAssignmentsComponent, ComunicadosAdminComponent, ProjectsPageComponent, IntegrantesAdminComponent, ReviewsAdminComponent, DashboardComponent, SiteFooterComponent, PeopleDirectoryComponent, ReactiveFormsModule, RegistrationRequestsComponent, EventsAdminComponent, LoadingSpinnerComponent],
+  imports: [AuditAdminComponent, SeedbedCreateComponent, ContentAdminComponent,LeaderToolsComponent, SeedbedAssignmentsComponent, ComunicadosAdminComponent, ProjectsPageComponent, IntegrantesAdminComponent, ReviewsAdminComponent, DashboardComponent, SiteFooterComponent, PeopleDirectoryComponent, ReactiveFormsModule, RegistrationRequestsComponent, LinkRequestsComponent, EventsAdminComponent, LoadingSpinnerComponent],
   templateUrl: './admin.component.html',
   styleUrl: './admin.component.css'
 })
@@ -106,7 +107,7 @@ export class AdminComponent implements OnDestroy {
   }
 
   showSection(section: AdminSection): void {
-    if (this.leaderMode && (section === 'users' || section === 'communications' || section === 'reviews' || section === 'content' || section === 'audit' || section === 'seedbeds')) return;
+    if (this.leaderMode && (section === 'users' || section === 'links' || section === 'communications' || section === 'reviews' || section === 'content' || section === 'audit' || section === 'seedbeds')) return;
     if (!this.isDirector() && DIRECTOR_SECTIONS.includes(section)) return;
     this.activeSection.set(section);
   }

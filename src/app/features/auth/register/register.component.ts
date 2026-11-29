@@ -1,5 +1,7 @@
-import { AfterViewInit, OnInit, ChangeDetectorRef, Component, ElementRef, EventEmitter, HostListener, Output, ViewChild, signal, inject } from '@angular/core';
+import { AfterViewInit, OnInit, ChangeDetectorRef, Component, DestroyRef, ElementRef, EventEmitter, HostListener, Output, ViewChild, signal, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, ValidatorFn, Validators } from '@angular/forms';
+import { debounceTime, distinctUntilChanged } from 'rxjs';
 import {
   AuthService,
   isValidOptionalUptcEmail,
@@ -31,6 +33,7 @@ export class RegisterComponent implements AfterViewInit, OnInit {
   @Output() readonly cancelled = new EventEmitter<void>();
 
   private readonly changeDetector = inject(ChangeDetectorRef);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly formBuilder = inject(NonNullableFormBuilder);
   private readonly authService = inject(AuthService);
   readonly email = this.authService.currentUser()?.email ?? this.authService.backendUser()?.email ?? '';
@@ -67,15 +70,32 @@ export class RegisterComponent implements AfterViewInit, OnInit {
   }
 
   ngOnInit(): void {
-    // SGI auto-matching only applies to cryptographically verified @uptc.edu.co Google tokens.
-    if (!this.updating && this.isGoogleInstitutional) void this.loadMatches();
+    if (this.updating) return;
+    if (this.isGoogleInstitutional) {
+      // SGI auto-matching only applies to cryptographically verified @uptc.edu.co Google tokens.
+      void this.loadMatches();
+      return;
+    }
+    // With a personal account the declared UPTC email drives the match: choosing a profile
+    // files a link_id nomination that an admin must approve (claim_id stays verified-only).
+    this.registerForm.controls.correo_institucional.valueChanges
+      .pipe(debounceTime(400), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef))
+      .subscribe(value => {
+        const email = String(value ?? '').trim();
+        this.matches.set([]); this.matchesError.set(''); this.matchChoice = null;
+        if (email && isValidOptionalUptcEmail(email)) void this.loadMatches(email);
+      });
   }
 
-  async loadMatches(): Promise<void> {
+  async loadMatches(institutionalEmail?: string): Promise<void> {
     if (this.updating || this.matchesLoading()) return;
     this.matchesLoading.set(true); this.matchesError.set(''); this.matchChoice = null;
-    try { this.matches.set(await this.authService.registrationMatches()); }
-    catch { this.matches.set([]); this.matchesError.set('No pudimos comprobar si ya tienes un perfil importado. Reintenta para continuar.'); }
+    try { this.matches.set(await this.authService.registrationMatches(institutionalEmail)); }
+    catch {
+      this.matches.set([]);
+      // A failed declared-email lookup must not block registration: the nomination is optional.
+      if (this.isGoogleInstitutional) this.matchesError.set('No pudimos comprobar si ya tienes un perfil importado. Reintenta para continuar.');
+    }
     finally { this.matchesLoading.set(false); this.changeDetector.markForCheck(); }
   }
 
@@ -94,7 +114,12 @@ export class RegisterComponent implements AfterViewInit, OnInit {
     this.loading = true;
     this.errorMessage = '';
     try {
-      await this.authService.registerGoogleUser({ ...this.registerForm.getRawValue(), ...(!this.updating && this.matchChoice ? { claim_id: this.matchChoice } : {}) });
+      await this.authService.registerGoogleUser({
+        ...this.registerForm.getRawValue(),
+        ...(!this.updating && this.matchChoice
+          ? (this.isGoogleInstitutional ? { claim_id: this.matchChoice } : { link_id: this.matchChoice })
+          : {})
+      });
       this.completed.emit();
     } catch (error: unknown) {
       if (error instanceof RegistrationConflictError) {
