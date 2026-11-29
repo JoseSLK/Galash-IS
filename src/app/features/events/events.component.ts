@@ -4,11 +4,12 @@ import { DashboardComponent } from '../dashboard/dashboard.component';
 import { SiteFooterComponent } from '../../shared/components/site-footer/site-footer.component';
 import { PublicEvent, SeedbedsService } from '../seedbeds/seedbeds.service';
 import { EventCardComponent, eventUrl } from './event-card.component';
+import { LoadingSpinnerComponent } from '../../shared/components/loading-spinner/loading-spinner.component';
 
 type DateFilter = 'next' | 'past' | 'all';
 @Component({
   selector: 'app-events', standalone: true,
-  imports: [DatePipe, DashboardComponent, SiteFooterComponent, EventCardComponent],
+  imports: [DatePipe, DashboardComponent, SiteFooterComponent, EventCardComponent, LoadingSpinnerComponent],
   templateUrl: './events.component.html', styleUrl: './events.component.css'
 })
 export class EventsComponent {

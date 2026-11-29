@@ -10,6 +10,7 @@ import { JoinField, joinSections, joinSteps } from './join-request.catalog';
 import { SeedbedsService } from '../seedbeds/seedbeds.service';
 import { JoinRequestReceipt, JoinRequestService } from './join-request.service';
 import { AuthService } from '../../core/services/auth.service';
+import { LoadingSpinnerComponent } from '../../shared/components/loading-spinner/loading-spinner.component';
 
 const SEEDBED_PLACEHOLDER = { value: '', label: 'Selecciona un semillero' };
 
@@ -28,7 +29,7 @@ const validUrl: ValidatorFn = control => {
 @Component({
   selector: 'app-join-request',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, DatePipe, DashboardComponent, SiteFooterComponent],
+  imports: [ReactiveFormsModule, RouterLink, DatePipe, DashboardComponent, SiteFooterComponent, LoadingSpinnerComponent],
   templateUrl: './join-request.component.html',
   styleUrl: './join-request.component.css'
 })

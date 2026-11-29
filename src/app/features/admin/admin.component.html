@@ -60,7 +60,7 @@
         </div>
         @if (selected(); as person) {
           <aside class="person-editor" aria-labelledby="person-title">
-            <div class="person-heading"><span class="person-avatar" aria-hidden="true">{{ initials(person.name) }}</span><div><h2 id="person-title">{{ person.name }}</h2><p class="person-email">{{ person.email }}</p></div></div>
+            <div class="person-heading"><span class="person-avatar" aria-hidden="true">{{ initials(person.name) }}</span><div><h2 id="person-title">{{ person.name }}</h2><p class="person-email">{{ person.email }}</p>@if (person.institutionalEmail && person.institutionalEmail !== person.email) {<p class="person-email">UPTC: {{ person.institutionalEmail }}</p>}</div></div>
             <form [formGroup]="form" (ngSubmit)="save()">
               <div class="account-toggle"><div><strong>Cuenta activa</strong><p id="account-status-help">{{ form.controls.status.value === 'active' ? 'Acceso habilitado.' : 'Acceso desactivado.' }}</p></div><button type="button" class="switch" role="switch" aria-label="Cuenta activa" aria-describedby="account-status-help" [attr.aria-checked]="form.controls.status.value === 'active'" [class.checked]="form.controls.status.value === 'active'" [disabled]="saving()" (click)="toggleStatus()"><span></span></button></div>
               <fieldset><legend>Rol</legend>@for (role of roles; track role.id) {<label class="role-option" [class.chosen]="form.controls.role.value === role.id"><input type="radio" formControlName="role" [value]="role.id" /><span><strong>{{ role.label }}</strong><small>{{ role.description }}</small></span></label>}</fieldset>
@@ -76,7 +76,7 @@
       @if (leaderMode) {@for (seedbed of scopedSeedbed() ? [scopedSeedbed()!] : []; track seedbed.id) {<app-events-admin [seedbedId]="seedbed.id" [style.display]="activeSection() === 'events' ? null : 'none'" />}}
     } @else {
       @if (leaderMode && !scopeLoading()) {<p class="save-error" role="alert">{{ scopeError() }}</p><button class="cancel" type="button" (click)="loadScope()">Reintentar</button>}
-      @else {<p role="status">Comprobando acceso administrativo…</p>}
+      @else {<app-loading-spinner />}
     }
   </main>
 </div>

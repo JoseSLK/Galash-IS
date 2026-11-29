@@ -7,9 +7,10 @@ import { AuthService } from '../../core/services/auth.service';
 import { DashboardComponent } from '../dashboard/dashboard.component';
 import { SiteFooterComponent } from '../../shared/components/site-footer/site-footer.component';
 import { AVISO_ENLACE_TEMPORAL, Integrante, IntegrantesService, enlacePublico, enlaceTemporal, etiquetaTipo, fotoEnAlta } from './integrantes.service';
+import { LoadingSpinnerComponent } from '../../shared/components/loading-spinner/loading-spinner.component';
 
 @Component({selector:'app-perfil-integrante', standalone:true, changeDetection:ChangeDetectionStrategy.OnPush,
-  imports:[DashboardComponent,SiteFooterComponent,RouterLink],templateUrl:'./perfil-integrante.component.html',styleUrl:'./perfil-integrante.component.css'})
+  imports:[DashboardComponent,SiteFooterComponent,RouterLink,LoadingSpinnerComponent],templateUrl:'./perfil-integrante.component.html',styleUrl:'./perfil-integrante.component.css'})
 export class PerfilIntegranteComponent implements OnDestroy {
   readonly tipoLabel = etiquetaTipo;
   private readonly service = inject(IntegrantesService);

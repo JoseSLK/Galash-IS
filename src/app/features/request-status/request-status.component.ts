@@ -7,6 +7,7 @@ import { AuthService } from '../../core/services/auth.service';
 import { ApiService } from '../../core/services/api.service';
 import { DashboardComponent } from '../dashboard/dashboard.component';
 import { SiteFooterComponent } from '../../shared/components/site-footer/site-footer.component';
+import { LoadingSpinnerComponent } from '../../shared/components/loading-spinner/loading-spinner.component';
 
 const STATES = ['Radicada', 'En revisión', 'Pendiente de información', 'Aprobada', 'Rechazada'] as const;
 interface RequestStatus {
@@ -18,7 +19,7 @@ interface RequestStatus {
 @Component({
   selector: 'app-request-status',
   standalone: true,
-  imports: [DatePipe, ReactiveFormsModule, RouterLink, DashboardComponent, SiteFooterComponent],
+  imports: [DatePipe, ReactiveFormsModule, RouterLink, DashboardComponent, SiteFooterComponent, LoadingSpinnerComponent],
   templateUrl: './request-status.component.html',
   styleUrl: './request-status.component.css'
 })

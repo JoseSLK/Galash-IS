@@ -6,7 +6,7 @@ import { SeedbedsService } from '../seedbeds/seedbeds.service';
 export interface Integrante {
   id: string;
   nombre: string;
-  tipo: 'docente' | 'estudiante' | 'egresado' | 'investigador_exterior' | 'lider_semillero';
+  tipo: 'docente' | 'estudiante' | 'egresado' | 'investigador_exterior' | 'lider_semillero' | 'admin';
   cargo: string;
   formacion: string;
   correo: string;
@@ -23,9 +23,14 @@ export const TIPOS_INTEGRANTE = [
   { value: 'estudiante', label: 'Estudiante', filtro: 'Estudiantes' },
   { value: 'egresado', label: 'Egresado', filtro: 'Egresados' },
   { value: 'investigador_exterior', label: 'Investigador exterior', filtro: 'Investigador exterior' },
-  { value: 'lider_semillero', label: 'Líder de semillero', filtro: 'Líder de semillero' }
+  { value: 'lider_semillero', label: 'Líder de semillero', filtro: 'Líder de semillero' },
+  { value: 'admin', label: 'Admin', filtro: 'Admin' }
 ] as const;
 export const etiquetaTipo = (tipo: Integrante['tipo']): string => TIPOS_INTEGRANTE.find(opcion => opcion.value === tipo)?.label ?? '';
+
+// El directorio solo muestra integrantes: una cuenta visitante aún no tiene perfil de miembro.
+// (admin no se filtra: un integrante promovido a admin conserva su perfil y membresías).
+const ROL_SIN_PERFIL = 'visitante';
 
 export const normalizar = (texto: string): string => texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('es').trim();
 export function enlacePublico(value?: string): string | null {
@@ -49,7 +54,7 @@ export class IntegrantesService {
         this.api.get<{members: PerfilPublico[] | null}>('/members?limit=100'), this.seedbeds.list()
       ]);
       const nombres = new Map(semilleros.map(item => [item.id, item.name]));
-      return (response.members ?? []).filter(p => p.status === 'activo' && p.visible_publicly).map(p => {
+      return (response.members ?? []).filter(p => p.status === 'activo' && p.visible_publicly && p.role !== ROL_SIN_PERFIL).map(p => {
         const tipo: Integrante['tipo'] = p.role === 'profesor' ? 'docente' : p.role as Integrante['tipo'];
         return {id:p.id, nombre:[p.name,p.last_name].filter(Boolean).join(' '), tipo,
           cargo:etiquetaTipo(tipo), formacion:p.formation || 'Formación no registrada', correo:'',

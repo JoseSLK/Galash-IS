@@ -9,6 +9,7 @@ interface AdminProfile {
   name: string;
   last_name: string;
   email: string;
+  institutional_email?: string;
   role: string;
   status: string;
 }
@@ -40,6 +41,7 @@ export class MembersAdminService {
       id: member.id,
       name: [member.name, member.last_name].filter(Boolean).join(' '),
       email: member.email,
+      institutionalEmail: member.institutional_email || undefined,
       role: parseUserRole(member.role) ?? 'visitante',
       status: member.status === 'activo' ? 'active' : 'inactive',
       seedbed: '',

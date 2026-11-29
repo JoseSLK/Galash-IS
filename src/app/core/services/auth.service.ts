@@ -6,12 +6,21 @@ import { parseUserRole, USER_ROLES, UserRole } from '../models/role.model';
 
 export type BackendSessionStatus = 'checking' | 'authenticated' | 'anonymous' | 'expired' | 'unavailable';
 
+const UPTC_EMAIL_PATTERN = /^[a-z0-9](?:[a-z0-9._%+-]*[a-z0-9])?@uptc\.edu\.co$/i;
+
+export function isValidOptionalUptcEmail(value: string): boolean {
+  const trimmed = value.trim();
+  if (!trimmed) return true;
+  return trimmed.length <= 254 && !trimmed.includes('..') && UPTC_EMAIL_PATTERN.test(trimmed);
+}
+
 export interface RegistrationData {
   nombre: string;
   apellido: string;
   tipo_dni: string;
   dni: string;
   email: string;
+  correo_institucional?: string;
   fecha_nacimiento: string;
   telefono: string;
   codigo_estudiantil: string;
@@ -27,6 +36,7 @@ export interface SessionUser {
   role?: string;
   status?: string;
   email?: string;
+  institutional_email?: string;
   document_type?: string;
   document_number?: string;
   student_code?: string;
@@ -58,9 +68,6 @@ export class RegistrationRequiredError extends Error {}
 export class RegistrationSaveError extends Error {}
 export class RegistrationConflictError extends Error {}
 export class RegistrationSessionError extends Error {}
-export class EmailLinkNeedsEmailError extends Error {}
-
-const EMAIL_LINK_STORAGE_KEY = 'galash_email_signin';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -96,22 +103,16 @@ export class AuthService {
   });
 
   constructor() {
-    // The backend session lives in a cookie, so it is restored without Firebase. Firebase Auth (~90 KiB)
-    // loads when the browser is idle or on first use, keeping it out of the first paint (D008).
+    // The backend session lives in an HttpOnly cookie, so it is restored without loading Firebase Auth.
+    // Firebase (~90 KiB) loads strictly on demand (login, registration, logout), avoiding unused SDK calls.
     void this.restoreBackendSession();
-    const idle = (globalThis as { requestIdleCallback?: (cb: () => void) => void }).requestIdleCallback ?? ((cb: () => void) => setTimeout(cb, 1));
-    idle(() => void this.firebase());
   }
 
   private firebase(): Promise<FirebaseKit> {
     this.firebaseKit ??= Promise.all([import('firebase/auth'), import('../config/firebase.config')]).then(([sdk, config]) => {
-      let first = true;
       sdk.onAuthStateChanged(config.firebaseAuth, (user: User | null) => {
         this.currentUser.set(user);
         this.resolveAuthInitialized();
-        // The startup restore already ran; repeat it only when Firebase reports a user (expired vs anonymous) or a later change.
-        if (!first || user) void this.restoreBackendSession();
-        first = false;
       });
       return { ...sdk, auth: config.firebaseAuth };
     });
@@ -128,37 +129,10 @@ export class AuthService {
 
   async loginWithGoogle(): Promise<void> {
     const { signInWithPopup, GoogleAuthProvider, auth } = await this.firebase();
-    const credential = await signInWithPopup(auth, new GoogleAuthProvider());
-    this.currentUser.set(credential.user);
-    await this.establishBackendSession(credential.user);
-  }
-
-  async sendEmailSignInLink(email: string): Promise<void> {
-    const { sendSignInLinkToEmail, auth } = await this.firebase();
-    const address = email.trim();
-    await sendSignInLinkToEmail(auth, address, { url: window.location.href, handleCodeInApp: true });
-    window.localStorage.setItem(EMAIL_LINK_STORAGE_KEY, address);
-  }
-
-  /** True when the current URL is the return of a sign-in link sent by email. */
-  async pendingEmailLinkLogin(): Promise<boolean> {
-    const { isSignInWithEmailLink, auth } = await this.firebase();
-    return isSignInWithEmailLink(auth, window.location.href);
-  }
-
-  storedEmailLinkAddress(): string {
-    return window.localStorage.getItem(EMAIL_LINK_STORAGE_KEY) ?? '';
-  }
-
-  async loginWithEmailLink(email?: string): Promise<void> {
-    const { isSignInWithEmailLink, signInWithEmailLink, auth } = await this.firebase();
-    if (!isSignInWithEmailLink(auth, window.location.href)) throw new EmailLinkNeedsEmailError();
-    const address = email?.trim() || this.storedEmailLinkAddress();
-    if (!address) throw new EmailLinkNeedsEmailError();
-    const credential = await signInWithEmailLink(auth, address, window.location.href);
-    window.localStorage.removeItem(EMAIL_LINK_STORAGE_KEY);
-    // The link is consumed; drop the oobCode params so a refresh does not retry it.
-    window.history.replaceState({}, document.title, window.location.pathname);
+    const provider = new GoogleAuthProvider();
+    // Always open the account chooser so Chrome does not silently retry a restricted @uptc.edu.co account.
+    provider.setCustomParameters({ prompt: 'select_account' });
+    const credential = await signInWithPopup(auth, provider);
     this.currentUser.set(credential.user);
     await this.establishBackendSession(credential.user);
   }
@@ -223,6 +197,7 @@ export class AuthService {
         tipo_dni: data.tipo_dni,
         dni: data.dni.trim(),
         email: user.email?.trim() ?? data.email.trim(),
+        ...(data.correo_institucional?.trim() ? { correo_institucional: data.correo_institucional.trim().toLowerCase() } : {}),
         fecha_nacimiento: data.fecha_nacimiento,
         telefono: data.telefono.trim(),
         codigo_estudiantil: data.codigo_estudiantil.trim(),
@@ -280,6 +255,7 @@ export class AuthService {
       last_name: user.last_name,
       role: user.role,
       email: user.email,
+      institutional_email: user.institutional_email,
       document_type: user.document_type,
       document_number: user.document_number,
       student_code: user.student_code,

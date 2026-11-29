@@ -5,13 +5,14 @@
       <span class="eyebrow">ÚNETE A GALASH</span>
       @if (auth.sessionStatus() === 'checking') {
         <h1 id="session-title">Verificando tu <em>sesión</em></h1>
-        <p role="status">Espera un momento para continuar con tu solicitud.</p>
+        <app-loading-spinner />
       } @else {
         <h1 id="session-title">Inicia sesión para <em>unirte</em></h1>
         <p>Necesitas iniciar sesión antes de solicitar tu ingreso a un semillero. Usaremos tu nombre, documento, teléfono y fecha de nacimiento de tu cuenta, y podrás continuar con el semillero que elegiste.</p>
+        <p role="note"><strong>Importante:</strong> inicia sesión con tu cuenta personal de Google (ej. &#64;gmail.com). El correo &#64;uptc.edu.co tiene restricciones de Google Workspace para iniciar sesión; podrás registrarlo en el formulario para mantenerlo asociado a tu cuenta.</p>
         @if (auth.sessionStatus() === 'unavailable') {<p role="status">No pudimos verificar tu sesión. Intenta iniciar sesión de nuevo.</p>}
         @if (auth.sessionStatus() === 'expired') {<p role="status">Tu sesión ha caducado. Inicia sesión de nuevo para continuar.</p>}
-        <div class="success-actions"><button type="button" class="primary" (click)="header.continueWithGoogle()" [disabled]="header.authLoading">{{ header.authLoading ? 'Conectando con Google…' : 'Iniciar sesión con Google' }}</button><a class="secondary" routerLink="/semilleros" [queryParams]="{ id: form.controls['seedbed'].value || null }">Volver a semilleros</a></div>
+        <div class="success-actions"><button type="button" class="primary" (click)="header.continueWithGoogle()" [disabled]="header.authLoading">{{ header.authLoading ? 'Conectando con Google…' : 'Continuar con Google (cuenta personal)' }}</button><a class="secondary" routerLink="/semilleros" [queryParams]="{ id: form.controls['seedbed'].value || null }">Volver a semilleros</a></div>
         @if (header.authErrorMessage) {<p class="error" role="alert">{{ header.authErrorMessage }}</p>}
       }
     </section>

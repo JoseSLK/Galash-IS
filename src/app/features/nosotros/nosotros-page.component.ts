@@ -10,8 +10,9 @@ import { NosotrosEnlacesComponent } from './enlaces.component';
 import { NosotrosMisionVisionComponent } from './mision-vision.component';
 import { NosotrosObjetivosComponent } from './objetivos.component';
 import { NosotrosAreasComponent } from './areas.component';
+import { LoadingSpinnerComponent } from '../../shared/components/loading-spinner/loading-spinner.component';
 @Component({ selector: 'app-nosotros-page', standalone: true, changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DashboardComponent, SiteFooterComponent, NosotrosHeroComponent, NosotrosGaleriaComponent, NosotrosEnlacesComponent, NosotrosMisionVisionComponent, NosotrosObjetivosComponent, NosotrosAreasComponent],
+  imports: [DashboardComponent, SiteFooterComponent, NosotrosHeroComponent, NosotrosGaleriaComponent, NosotrosEnlacesComponent, NosotrosMisionVisionComponent, NosotrosObjetivosComponent, NosotrosAreasComponent, LoadingSpinnerComponent],
   templateUrl: './nosotros-page.component.html', styleUrls: ['./universo.css', './nosotros-page.component.css']
 })
 export class NosotrosPageComponent implements OnInit, OnDestroy {

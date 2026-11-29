@@ -5,6 +5,7 @@ export interface DirectoryPerson {
   id: string;
   name: string;
   email?: string;
+  institutionalEmail?: string;
   role: UserRole;
   status: AccountStatus;
   seedbed: string;

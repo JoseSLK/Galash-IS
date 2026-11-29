@@ -35,7 +35,7 @@
                             <p class="account-caption">Sesión iniciada como</p>
               <div class="account-summary">
                 <span class="account-avatar summary-avatar" aria-hidden="true">{{ authService.profileInitials() }}</span>
-                <div><strong>{{ authService.profileName() }}</strong><span>{{ authService.profileRole() }}</span><span class="account-email">{{ authService.profileEmail() || 'Correo no disponible' }}</span></div>
+                <div><strong>{{ authService.profileName() }}</strong><span>{{ authService.profileRole() }}</span><span class="account-email">{{ authService.profileEmail() || 'Correo no disponible' }}</span>@if (authService.backendUser()?.institutional_email && authService.backendUser()?.institutional_email !== authService.profileEmail()) {<span class="account-email">UPTC: {{ authService.backendUser()?.institutional_email }}</span>}</div>
               </div>
               <a class="profile-menu-link" routerLink="/mi-perfil" (click)="authMenuOpen = false; closeMenu()">Mi perfil <span aria-hidden="true">↗</span></a>
               @if (authService.isAdmin()) {
@@ -52,23 +52,12 @@
                 {{ authLoading ? 'Cerrando…' : 'Cerrar sesión' }}
               </button>
             } @else {
+              <p class="auth-guidance"><strong>Usa tu cuenta personal de Google</strong> (ej. &#64;gmail.com). El correo &#64;uptc.edu.co está restringido por Google Workspace para iniciar sesión; podrás guardarlo en el registro para asociarlo a tu perfil.</p>
               <button class="google-login" type="button"
                 [disabled]="authLoading || authService.sessionStatus() === 'checking'" (click)="continueWithGoogle()">
                 <span class="google-mark" aria-hidden="true">G</span>
-                {{ authLoading ? 'Conectando…' : 'Iniciar sesión con Google' }}
+                {{ authLoading ? 'Conectando…' : 'Continuar con Google (cuenta personal)' }}
               </button>
-              @if (emailLinkSent && !emailLinkNeedsEmail) {
-                <p class="auth-status" role="status">Te enviamos un enlace a {{ emailAddress }}. Ábrelo en este dispositivo para entrar.</p>
-              } @else {
-                <div class="email-login">
-                  <label class="email-login-label" for="auth-email">{{ emailLinkNeedsEmail ? 'Confirma tu correo para entrar' : 'O entra con tu correo institucional' }}</label>
-                  <input id="auth-email" class="email-login-input" type="email" autocomplete="email" placeholder="nombre.apellido@uptc.edu.co"
-                    [disabled]="authLoading" (input)="emailAddress = $any($event.target).value" />
-                  <button class="dropdown-action" type="button" [disabled]="authLoading || !emailAddress.trim()" (click)="submitEmailLogin()">
-                    {{ authLoading ? 'Un momento…' : (emailLinkNeedsEmail ? 'Entrar con el enlace' : 'Enviar enlace de acceso') }}
-                  </button>
-                </div>
-              }
               @if (authErrorMessage) {
                 <p class="auth-error" role="alert">{{ authErrorMessage }}</p>
               }

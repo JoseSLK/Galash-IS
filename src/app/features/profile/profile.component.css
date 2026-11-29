@@ -30,7 +30,8 @@ dl { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 24px 18
 .edit-toggle:hover { border-color: var(--galash-accent); }
 .profile-edit-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 14px; }
 .profile-edit-form label { display: grid; gap: 6px; color: #8da6b5; font-size: 11px; }
-.profile-edit-form input[type="text"], .profile-edit-form input[type="tel"], .profile-edit-form input[type="url"], .profile-edit-form input[type="date"] { width: 100%; box-sizing: border-box; padding: 9px 11px; border: 1px solid var(--galash-border); border-radius: 8px; background: #0a1420; color: #e2edf2; font: 13px var(--fuente-texto); color-scheme: dark; }
+.profile-edit-form input[type="text"], .profile-edit-form input[type="email"], .profile-edit-form input[type="tel"], .profile-edit-form input[type="url"], .profile-edit-form input[type="date"] { width: 100%; box-sizing: border-box; padding: 9px 11px; border: 1px solid var(--galash-border); border-radius: 8px; background: #0a1420; color: #e2edf2; font: 13px var(--fuente-texto); color-scheme: dark; }
+.profile-edit-form .field-hint { color: #8da6b5; font-size: 11px; line-height: 1.45; }
 .profile-edit-form input:focus { outline: none; border-color: var(--galash-accent); }
 .visible-check { grid-column: 1 / -1; display: flex !important; align-items: center; gap: 9px; font-size: 12px !important; }
 .edit-error { grid-column: 1 / -1; margin: 0; color: #ff9d9d; font-size: 12px; }

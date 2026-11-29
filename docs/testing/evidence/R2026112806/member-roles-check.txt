@@ -1,0 +1,5 @@
+--- VERIFICATION OUTPUT ---
+Laura Urueña: oculto
+Root Admin: oculto
+Ana Docente: VISIBLE
+Luis Estudiante: VISIBLE

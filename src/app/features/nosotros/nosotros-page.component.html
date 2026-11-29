@@ -2,7 +2,7 @@
 <div class="nosotros-shell" [inert]="header.registrationOpen">
 <main id="contenido" class="nosotros-page">
   @switch (state()) {
-    @case ('loading') {<div class="state-panel" aria-busy="true" role="status"><p class="u-label">CONECTANDO EL UNIVERSO GALASH</p><h1>Cargando Nosotros…</h1><div class="skeleton title"></div><div class="skeleton line"></div><div class="skeleton line short"></div><div class="u-grid"><div class="skeleton block"></div><div class="skeleton block"></div><div class="skeleton block"></div></div></div>}
+    @case ('loading') {<div class="state-panel" aria-busy="true"><app-loading-spinner /></div>}
     @case ('error') {<div class="state-panel"><p class="u-label">NO PUDIMOS CONECTAR</p><h1>Algo no salió como esperábamos</h1><p role="alert">No se pudo cargar el contenido institucional. Inténtalo de nuevo.</p><button class="u-button primary" type="button" (click)="load()">Reintentar</button></div>}
     @case ('empty') {<div class="state-panel"><h1>Contenido en preparación</h1></div>}
     @case ('ready') {

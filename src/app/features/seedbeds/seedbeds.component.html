@@ -5,7 +5,7 @@
     <section class="seedbed-overview" aria-live="polite">
       <div class="overview-copy">
         @switch (state()) {
-          @case ('loading') { <p class="overview-description">Cargando semilleros…</p> }
+          @case ('loading') { <app-loading-spinner /> }
           @case ('empty') { <h1>Aún no hay semilleros publicados</h1> }
           @default { <h1>No pudimos cargar los semilleros</h1><div class="overview-actions"><button type="button" class="join-action" (click)="retry()">Reintentar</button></div> }
         }

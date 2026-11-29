@@ -10,7 +10,8 @@ import { ProjectsService } from './projects.service';
 import { PROJECT_LABELS, PROJECT_STATUSES, ProjectStatus, ProjectUpdate, ResearchProject } from './project.model';
 import { ProjectListComponent } from './project-list.component';
 import { ProjectDetailComponent } from './project-detail.component';
-@Component({selector:'app-projects-page',standalone:true,changeDetection:ChangeDetectionStrategy.OnPush,host:{'[class.embedded]':'embedded'},imports:[NgTemplateOutlet,ProjectEditorComponent,DashboardComponent,SiteFooterComponent,ProjectListComponent,ProjectDetailComponent],templateUrl:'./projects-page.component.html',styleUrl:'./projects-page.component.css'})
+import { LoadingSpinnerComponent } from '../../shared/components/loading-spinner/loading-spinner.component';
+@Component({selector:'app-projects-page',standalone:true,changeDetection:ChangeDetectionStrategy.OnPush,host:{'[class.embedded]':'embedded'},imports:[NgTemplateOutlet,ProjectEditorComponent,DashboardComponent,SiteFooterComponent,ProjectListComponent,ProjectDetailComponent,LoadingSpinnerComponent],templateUrl:'./projects-page.component.html',styleUrl:'./projects-page.component.css'})
 export class ProjectsPageComponent {
  @Input() embedded=false;@Input() management=false;@Input() personal=false;
  @ViewChild(DashboardComponent) private siteHeader?:DashboardComponent;

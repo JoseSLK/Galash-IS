@@ -38,10 +38,10 @@ describe('admin services', () => {
     const service = TestBed.inject(MembersAdminService);
     const search = service.search(' ana ');
     http.expectOne('/api/admin/members?q=ana&limit=50').flush({ users: [
-      { id: 'm1', firebase_uid: 'uid-1', name: 'Ana', last_name: 'Pérez', email: 'ana@example.test', role: 'profesor', status: 'activo' }
+      { id: 'm1', firebase_uid: 'uid-1', name: 'Ana', last_name: 'Pérez', email: 'ana@example.test', institutional_email: 'ana.perez@uptc.edu.co', role: 'profesor', status: 'activo' }
     ] });
     await search;
-    expect(service.people()[0]).toMatchObject({ name: 'Ana Pérez', role: 'docente', status: 'active' });
+    expect(service.people()[0]).toMatchObject({ name: 'Ana Pérez', institutionalEmail: 'ana.perez@uptc.edu.co', role: 'docente', status: 'active' });
 
     const update = service.update('m1', 'estudiante', 'inactive');
     const role = http.expectOne({ method: 'PUT', url: '/api/users/uid-1/roles' });

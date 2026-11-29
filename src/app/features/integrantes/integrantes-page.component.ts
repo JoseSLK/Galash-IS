@@ -9,9 +9,10 @@ import { FILTROS_INICIALES, FiltrosIntegrantes, IntegrantesToolbar } from './int
 import { RetratoCard } from './retrato-card.component';
 import { IntegrantesTabla, OrdenIntegrantes } from './integrantes-tabla.component';
 import { Paginador } from './paginador.component';
+import { LoadingSpinnerComponent } from '../../shared/components/loading-spinner/loading-spinner.component';
 
 @Component({selector:'app-integrantes-page', standalone:true, changeDetection:ChangeDetectionStrategy.OnPush,
-  imports:[DashboardComponent, SiteFooterComponent, IntegrantesToolbar, RetratoCard, IntegrantesTabla, Paginador],
+  imports:[DashboardComponent, SiteFooterComponent, IntegrantesToolbar, RetratoCard, IntegrantesTabla, Paginador, LoadingSpinnerComponent],
   templateUrl:'./integrantes-page.component.html', styleUrl:'./integrantes-page.component.css'})
 export class IntegrantesPageComponent implements OnDestroy {
   private readonly service = inject(IntegrantesService);
